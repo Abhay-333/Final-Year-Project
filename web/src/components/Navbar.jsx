@@ -7,6 +7,7 @@ const dashboardLinks = [
   { to: "/dashboard/focus", label: "Focus Timer" },
   { to: "/dashboard/reports", label: "Reports" },
   { to: "/dashboard/analytics", label: "Analytics" },
+  { to: "/dashboard/feedback", label: "Feedback" },
 ];
 
 const adminLinks = [{ to: "/admin", label: "Admin Dashboard" }];

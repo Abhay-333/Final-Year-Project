@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const Feedback = require("../model/Feedback");
 const Subject = require("../model/Subject");
 const Task = require("../model/Task");
 const StudySession = require("../model/StudySession");
@@ -245,6 +246,84 @@ const getAdminSessions = async (req, res, next) => {
   }
 };
 
+const getAdminFeedback = async (_req, res, next) => {
+  try {
+    const feedback = await Feedback.find()
+      .populate("user", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ feedback });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const updateAdminFeedback = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status, adminNote } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid feedback id" });
+    }
+
+    if (
+      typeof status !== "undefined" &&
+      !["Open", "Reviewed", "Resolved"].includes(status)
+    ) {
+      return res.status(400).json({ message: "Invalid feedback status" });
+    }
+
+    if (typeof adminNote !== "undefined" && String(adminNote).length > 500) {
+      return res.status(400).json({ message: "Admin note can be at most 500 characters" });
+    }
+
+    const update = {};
+    if (typeof status !== "undefined") {
+      update.status = status;
+      update.resolvedAt = status === "Resolved" ? new Date() : null;
+    }
+    if (typeof adminNote !== "undefined") {
+      update.adminNote = String(adminNote).trim();
+    }
+
+    const feedback = await Feedback.findByIdAndUpdate(id, update, {
+      new: true,
+      runValidators: true,
+    }).populate("user", "name email");
+
+    if (!feedback) {
+      return res.status(404).json({ message: "Feedback not found" });
+    }
+
+    return res.status(200).json({
+      message: "Feedback updated",
+      feedback,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const deleteAdminFeedback = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid feedback id" });
+    }
+
+    const feedback = await Feedback.findByIdAndDelete(id);
+    if (!feedback) {
+      return res.status(404).json({ message: "Feedback not found" });
+    }
+
+    return res.status(200).json({ message: "Feedback deleted" });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const getAdminSubjects = async (_req, res, next) => {
   try {
     const subjects = await Subject.find().sort({ name: 1 });
@@ -472,6 +551,9 @@ module.exports = {
   deleteUser,
   toggleUserBan,
   getAdminSessions,
+  getAdminFeedback,
+  updateAdminFeedback,
+  deleteAdminFeedback,
   getAdminSubjects,
   addAdminSubject,
   deleteAdminSubject,

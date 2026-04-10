@@ -4,6 +4,7 @@ const cookieParser = require("cookie-parser");
 const authRouter = require("./routes/authRoutes");
 const analyticsRouter = require("./routes/analyticsRoutes");
 const adminRouter = require("./routes/adminRoutes");
+const feedbackRouter = require("./routes/feedbackRoutes");
 const sessionRouter = require("./routes/sessionRoutes");
 
 const app = express();
@@ -25,6 +26,7 @@ app.get("/health", (_req, res) => {
 app.use("/auth", authRouter);
 app.use("/sessions", sessionRouter);
 app.use("/analytics", analyticsRouter);
+app.use("/feedback", feedbackRouter);
 app.use("/admin", adminRouter);
 
 app.use((req, res) => {

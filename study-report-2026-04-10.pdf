@@ -1,0 +1,87 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 1109 >>
+stream
+BT
+/F1 10 Tf
+42 800 Td
+14 TL
+(STUDENT STUDY ANALYTICS REPORT) Tj
+T*
+(---------------------------------------------) Tj
+T*
+(Student: Abhay Dhaneshwar) Tj
+T*
+(Generated At: 10/4/2026, 10:17:37 pm) Tj
+T*
+(Daily Goal: 30 mins) Tj
+T*
+() Tj
+T*
+(KEY METRICS) Tj
+T*
+(Pressure Score: 8/100 \(Low\)) Tj
+T*
+(Goal Probability: 57% \(On track\)) Tj
+T*
+(Completion Rate: 100%) Tj
+T*
+(Total Tracked Minutes: 50) Tj
+T*
+(Current Streak: 0 day\(s\)) Tj
+T*
+(Overdue Sessions: 0) Tj
+T*
+() Tj
+T*
+(BURNOUT DRIVERS) Tj
+T*
+(- 1 high-intensity day in last 14 days) Tj
+T*
+(- 0 overdue sessions increasing cognitive load) Tj
+T*
+(- 0 mins tracked in late-night windows) Tj
+T*
+() Tj
+T*
+(SUBJECT SUMMARY) Tj
+T*
+(1. Web Dev | sessions 2 | tracked 30 mins | completion 100% | efficiency 75%) Tj
+T*
+(2. DBMS | sessions 2 | tracked 10 mins | completion 100% | efficiency 25%) Tj
+T*
+(3. DSA | sessions 2 | tracked 10 mins | completion 100% | efficiency 50%) Tj
+T*
+() Tj
+T*
+(RECOMMENDATIONS) Tj
+T*
+(- System is working well: Your current workflow looks balanced. This pattern can later be upgraded with AI-based next-step recommendations.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000001346 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1472
+%%EOF

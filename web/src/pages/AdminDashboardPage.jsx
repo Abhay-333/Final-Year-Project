@@ -65,6 +65,7 @@ function AdminDashboardPage() {
   const [statsPayload, setStatsPayload] = useState(null);
   const [users, setUsers] = useState([]);
   const [sessions, setSessions] = useState([]);
+  const [feedbackEntries, setFeedbackEntries] = useState([]);
   const [subjectsCatalog, setSubjectsCatalog] = useState([]);
   const [filters, setFilters] = useState({
     userId: "All",
@@ -90,17 +91,20 @@ function AdminDashboardPage() {
   const [isSavingSession, setIsSavingSession] = useState(false);
   const [newSubjectName, setNewSubjectName] = useState("");
   const [isSavingSubject, setIsSavingSubject] = useState(false);
+  const [feedbackEditMap, setFeedbackEditMap] = useState({});
 
   const loadDashboardData = useCallback(async () => {
-    const [statsData, usersData, subjectsData] = await Promise.all([
+    const [statsData, usersData, subjectsData, feedbackData] = await Promise.all([
       apiFetch("/admin/stats"),
       apiFetch("/admin/users"),
       apiFetch("/admin/subjects"),
+      apiFetch("/admin/feedback"),
     ]);
 
     setStatsPayload(statsData);
     setUsers(usersData.users);
     setSubjectsCatalog(subjectsData.subjects || []);
+    setFeedbackEntries(feedbackData.feedback || []);
   }, []);
 
   const loadSessions = useCallback(async (currentFilters) => {
@@ -137,11 +141,12 @@ function AdminDashboardPage() {
       setErrorMessage("");
 
       try {
-        const [statsData, usersData, sessionsData, subjectsData] = await Promise.all([
+        const [statsData, usersData, sessionsData, subjectsData, feedbackData] = await Promise.all([
           apiFetch("/admin/stats"),
           apiFetch("/admin/users"),
           apiFetch("/admin/sessions"),
           apiFetch("/admin/subjects"),
+          apiFetch("/admin/feedback"),
         ]);
 
         if (ignore) {
@@ -152,6 +157,7 @@ function AdminDashboardPage() {
         setUsers(usersData.users);
         setSessions(sessionsData.sessions);
         setSubjectsCatalog(subjectsData.subjects || []);
+        setFeedbackEntries(feedbackData.feedback || []);
       } catch (error) {
         if (!ignore) {
           setErrorMessage(error.message);
@@ -380,6 +386,54 @@ function AdminDashboardPage() {
       const data = await apiFetch("/admin/subjects");
       setSubjectsCatalog(data.subjects || []);
       setFeedback("Subject deleted successfully.");
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
+  }
+
+  function handleFeedbackDraftChange(feedbackId, field, value) {
+    setFeedbackEditMap((current) => ({
+      ...current,
+      [feedbackId]: {
+        ...(current[feedbackId] || {}),
+        [field]: value,
+      },
+    }));
+  }
+
+  async function handleUpdateFeedback(entry) {
+    setFeedback("");
+    setErrorMessage("");
+
+    const draft = feedbackEditMap[entry._id] || {};
+    const status = draft.status || entry.status;
+    const adminNote = typeof draft.adminNote === "string" ? draft.adminNote : entry.adminNote || "";
+
+    try {
+      await apiFetch(`/admin/feedback/${entry._id}`, {
+        method: "PATCH",
+        body: {
+          status,
+          adminNote,
+        },
+      });
+      const data = await apiFetch("/admin/feedback");
+      setFeedbackEntries(data.feedback || []);
+      setFeedback("Feedback updated successfully.");
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
+  }
+
+  async function handleDeleteFeedback(feedbackId) {
+    setFeedback("");
+    setErrorMessage("");
+
+    try {
+      await apiFetch(`/admin/feedback/${feedbackId}`, { method: "DELETE" });
+      const data = await apiFetch("/admin/feedback");
+      setFeedbackEntries(data.feedback || []);
+      setFeedback("Feedback deleted successfully.");
     } catch (error) {
       setErrorMessage(error.message);
     }
@@ -649,6 +703,95 @@ function AdminDashboardPage() {
               ))
             ) : (
               <p className="text-sm text-slate-400">No subjects available yet.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-[1.75rem] border border-white/10 bg-[#0d1527]/88 p-5 shadow-[0_10px_40px_rgba(0,0,0,0.18)]">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                Student Feedback
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold text-white">
+                Review and respond to student feedback
+              </h2>
+            </div>
+            <p className="text-sm text-slate-400">{feedbackEntries.length} feedback entries</p>
+          </div>
+
+          <div className="mt-5 space-y-4">
+            {feedbackEntries.length ? (
+              feedbackEntries.map((entry) => {
+                const draft = feedbackEditMap[entry._id] || {};
+                const currentStatus = draft.status || entry.status;
+                const currentNote =
+                  typeof draft.adminNote === "string" ? draft.adminNote : entry.adminNote || "";
+
+                return (
+                  <article
+                    key={entry._id}
+                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                  >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="font-medium text-white">
+                          {entry.user?.name || "Unknown"} . {entry.category}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          {entry.user?.email || "No email"} . {entry.rating || "N/A"}/5
+                        </p>
+                      </div>
+                      <p className="text-xs text-slate-500">{formatDate(entry.createdAt)}</p>
+                    </div>
+
+                    <p className="mt-3 text-sm text-slate-300">{entry.message}</p>
+
+                    <div className="mt-4 grid gap-3 md:grid-cols-[180px_1fr_auto]">
+                      <select
+                        value={currentStatus}
+                        onChange={(event) =>
+                          handleFeedbackDraftChange(entry._id, "status", event.target.value)
+                        }
+                        className="rounded-2xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white outline-none transition focus:border-cyan-300"
+                      >
+                        {["Open", "Reviewed", "Resolved"].map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        value={currentNote}
+                        onChange={(event) =>
+                          handleFeedbackDraftChange(entry._id, "adminNote", event.target.value)
+                        }
+                        placeholder="Admin note"
+                        className="rounded-2xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white outline-none transition focus:border-cyan-300"
+                      />
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateFeedback(entry)}
+                          className="rounded-full bg-cyan-300 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-cyan-200"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFeedback(entry._id)}
+                          className="rounded-full border border-rose-300/20 bg-rose-500/10 px-4 py-2 text-xs text-rose-100 transition hover:bg-rose-500/20"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            ) : (
+              <p className="text-sm text-slate-400">No feedback submitted by students yet.</p>
             )}
           </div>
         </section>

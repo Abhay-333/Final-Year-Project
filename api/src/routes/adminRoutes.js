@@ -5,6 +5,9 @@ const {
   deleteUser,
   toggleUserBan,
   getAdminSessions,
+  getAdminFeedback,
+  updateAdminFeedback,
+  deleteAdminFeedback,
   getAdminSubjects,
   addAdminSubject,
   deleteAdminSubject,
@@ -21,6 +24,9 @@ router.get("/stats", getAdminStats);
 router.get("/users", getAdminUsers);
 router.delete("/users/:id", deleteUser);
 router.patch("/users/:id/ban", toggleUserBan);
+router.get("/feedback", getAdminFeedback);
+router.patch("/feedback/:id", updateAdminFeedback);
+router.delete("/feedback/:id", deleteAdminFeedback);
 router.get("/subjects", getAdminSubjects);
 router.post("/subjects", addAdminSubject);
 router.delete("/subjects/:id", deleteAdminSubject);

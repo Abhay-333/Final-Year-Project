@@ -6,6 +6,7 @@ import SessionForm from "../components/SessionForm";
 import SessionList from "../components/SessionList";
 import StudentReport from "../components/StudentReport";
 import AdvancedAnalyticsDashboard from "../components/AdvancedAnalyticsDashboard";
+import StudentFeedbackPanel from "../components/StudentFeedbackPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useSessions } from "../hooks/useSessions";
 import { getSessionInsights } from "../lib/sessionInsights";
@@ -34,6 +35,12 @@ const sectionHeadings = {
     title: "Create, edit, and manage study sessions.",
     description:
       "Session planning and schedule management are organized in a dedicated workspace.",
+  },
+  feedback: {
+    eyebrow: "Feedback",
+    title: "Send your experience and suggestions to admin.",
+    description:
+      "Use this section to report bugs, request features, and share platform feedback.",
   },
 };
 
@@ -256,6 +263,12 @@ function DashboardPage({ section = "planner" }) {
               onToggleComplete={toggleSessionCompletion}
               onStartFocus={handleStartFocus}
             />
+          </section>
+        )}
+
+        {activeSection === "feedback" && (
+          <section id="feedback" className="scroll-mt-28">
+            <StudentFeedbackPanel />
           </section>
         )}
       </div>

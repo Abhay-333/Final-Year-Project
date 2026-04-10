@@ -95,6 +95,14 @@ function App() {
           }
         />
         <Route
+          path="/dashboard/feedback"
+          element={
+            <ProtectedRoute allowedRoles={["user"]}>
+              <DashboardPage section="feedback" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
